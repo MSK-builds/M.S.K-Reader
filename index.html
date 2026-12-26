@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https: blob: data:; worker-src 'self' blob:; frame-src https://www.free4talk.com http://localhost:6969; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>MSK Reader</title>
+<title>M.S.K Reader</title>
 <link rel="icon" href="./icon.png">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <header class="top">
-  <div class="logo"><img src="./icon.png" alt="">MSK Reader</div>
+  <div class="logo"><img src="./icon.png" alt="">M.S.K Reader</div>
   <div class="hostbar" id="hostbar" hidden>
     <label class="btn primary"><span data-t="upload">Upload file</span><input type="file" id="file" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,.webp,.gif" hidden></label>
     <button type="button" class="btn" id="linkBtn" data-t="link">Open link</button>
     <button type="button" class="btn" id="closeBtn" data-t="close" hidden>Close file</button>
   </div>
   <span class="grow"></span>
+  <button type="button" class="btn" id="peopleBtn" aria-controls="rail" aria-expanded="false" data-title="people"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM2 21c0-8 14-8 14 0M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/></svg><b id="peopleCount">1</b></button>
   <select id="lang" aria-label="Language"><option value="en">English</option><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ar">العربية</option></select>
   <button type="button" id="themeBtn" class="icon" aria-label="Dark or light mode"></button>
 </header>
@@ -39,13 +40,22 @@
         <button type="button" class="icon" id="zoomOut" aria-label="Zoom out">−</button>
         <button type="button" class="icon" id="zoomIn" aria-label="Zoom in">+</button>
       </span>
+      <button type="button" class="tool" id="fitBtn" data-title="fit" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></button><button type="button" class="tool" id="searchBtn" data-title="search" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM15.5 15.5 20 20"/></svg></button><button type="button" class="tool" id="markBtn" data-title="bookmark" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button type="button" class="tool" id="nightBtn" data-title="night" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></svg></button><button type="button" class="tool" id="fullBtn" data-title="full" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5M9 9h6v6H9z"/></svg></button>
       <button type="button" class="btn" id="followBtn" hidden></button>
     </div>
+    <div class="sub-bar" id="searchBar" hidden>
+      <form id="searchForm"><input id="query" type="search" autocomplete="off"><button class="btn primary" data-t="find">Find</button></form>
+      <span id="found"></span>
+    </div>
+    <div class="sub-bar" id="bookmarks" hidden></div>
     <progress id="progress" max="1" value="0" hidden></progress>
     <div id="empty" class="empty"></div>
     <div id="viewer" tabindex="0" dir="ltr" hidden></div>
+    <div id="dock" dir="ltr" hidden>
+      <button type="button" class="tool" id="t-read" data-title="read" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-3 6z"/></svg></button><button type="button" class="tool" id="t-hl" data-title="highlight" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14l-4 4v3h6l2-2M9 14l7-9 4 4-9 9zM13 21h8"/></svg></button><button type="button" class="tool" id="t-pen" data-title="pen" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button><button type="button" class="tool" id="t-laser" data-title="laser" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button type="button" class="tool" id="t-erase" data-title="erase" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19l-5-5L13 4l7 7-8 8zM8 19h13M8 9l7 7"/></svg></button><span class="sep"></span><button type="button" class="swatch" data-c="0" aria-label="Colour 1"></button><button type="button" class="swatch" data-c="1" aria-label="Colour 2"></button><button type="button" class="swatch" data-c="2" aria-label="Colour 3"></button><button type="button" class="swatch" data-c="3" aria-label="Colour 4"></button><span class="sep"></span><button type="button" class="tool" id="undoBtn" data-title="undo" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button><button type="button" class="tool" id="clearBtn" data-title="clear" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
+    </div>
   </main>
-  <aside id="rail"><h3 data-t="people">Host &amp; viewers</h3><div id="people"></div></aside>
+  <aside id="rail" hidden><div class="rail-head"><h3 data-t="people">Host &amp; viewers</h3><button type="button" class="icon" id="peopleClose" aria-label="Close">×</button></div><div id="people"></div></aside>
 </div>
 <div id="toast" role="status" hidden></div>
 
